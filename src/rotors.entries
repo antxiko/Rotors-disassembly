@@ -1,0 +1,9 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+0x8E00   # DEFUSR: 8E00
+0x8E03   # 8E03
+0x8E06   # 8E06
+0x8E09   # 8E09
+0x8E0C   # 8E0C
+0x8E0F   # 8E0F
+0x9D1C   # la interrupcion: 9BBC la pone en FD9B
+0x91CB   # el salto de despues de empujar: 914E deja la direccion en la pila

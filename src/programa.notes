@@ -1,0 +1,165 @@
+# Lo que hace cada linea del programa en BASIC. tools/listado.py lo junta con los bytes del cartucho y lo mete en src/rotors.asm.
+#   B linea  titulo de un bloque          R linea  nombre de una rutina (lo que se llama con GOSUB)
+#   C linea o desde-hasta  comentario     V variable  que guarda
+B 1 EL ARRANQUE
+C 1 La cortinilla del logotipo de ASCII, en codigo maquina, y una espera
+C 2 SCREEN 1 con sprites de 16 x 16; el record empieza en 5.000 y se ofrecen dos jugadores. Los dibujos, en codigo maquina
+B 10 UN NIVEL
+C 10 "LEVEL n". E836, el nivel; E838, cual de los 25 dibujos de piedras toca
+C 11 Monta el campo: 25 frutas al azar, las piedras y los bordes. "HIGH", "SCORE" y el record
+C 13 Calla la voz C
+C 20 Los dos letreros "SCORE"
+C 22 Los puntos del primero
+C 23 Los del segundo
+C 24 El BONUS, que es el reloj
+C 25 El letrero del nivel
+C 27 Y su numero
+C 31 La musica 2, a su velocidad
+C 50 Lo que tardan en moverse los jugadores: cada tres niveles, un poco menos
+C 51 Lo que tardan los bichos, hasta el nivel 12
+C 60 Con que juega cada uno: 0 cursores, 1 y 2 mandos, 3 las teclas 2, Q, W y E
+C 71 Desde el nivel 2 hay un segundo bicho
+C 80 Baraja el campo a la vista, y la musica
+C 90 Las vidas del primero, en caritas
+C 91 Y las del segundo
+C 100 Juega, en codigo maquina, hasta que pase algo
+C 101 El primero ha hecho puntos
+C 102 El segundo ha hecho puntos
+C 103 El primero ha caido
+C 104 El segundo ha caido
+C 110 Se acabo el BONUS
+C 111 Campo terminado; si no, sigue
+B 200 CAMPO TERMINADO
+C 200 Otro nivel, y lo que quedaba del BONUS, que va en decimal empaquetado
+C 210 A numero normal, y un pitido
+C 215 De cien en cien, y al final de diez en diez
+C 220 Se lo suma a los que sigan vivos, con ruido
+C 235 Calla, espera un poco y al siguiente
+B 300 UNA VIDA MENOS
+C 300 Donde cayo el primero
+C 301 Da vueltas y desaparece
+C 302 Si no le quedan, fuera; y si tampoco al otro, se acabo
+C 310 Lo mismo, el segundo
+C 311 Da vueltas
+C 312 Si no le quedan
+R 400 da_vueltas
+C 400 Treinta posturas, subiendo el tono
+B 499 EL FINAL
+C 499 "TIME OUT"
+C 500 "GAME OVER"
+C 501 El record, si lo es
+C 502 El del segundo
+C 510 Un tono que baja medio segundo
+C 520 Espera y vuelve a la portada
+R 900 espera
+C 900 Cien vueltas
+R 910 anima_la_portada
+C 910 Dos de cada cien veces gira un trozo del rotulo; las demas, cada diez, un credito: el trabajo y quien lo hizo
+C 911 Espera a que pase el intervalo, para ir siempre igual de deprisa
+R 950 da_la_vuelta_al_marcador
+C 950 De 100.000 en adelante, quita 100.000: el marcador da la vuelta
+R 960 quita_los_sprites
+C 960 Los cuatro
+R 970 calla_la_musica
+C 970 Un RET en el gancho y los volumenes a cero
+R 980 borra_los_letreros
+C 980 Los renglones 11 a 20
+R 990 que_boton
+C 990 S: 0 el espacio, 1 y 2 los mandos, 3 el tabulador, 255 nada
+R 995 espera_un_poco
+C 995 Siete esperas
+B 5000 EL ROTULO
+R 5000 gira_un_trozo
+C 5000 Una de sus cuatro filas, al azar
+C 5010 Da la vuelta entera, caracter a caracter
+B 10000 LA PORTADA
+C 10000 Cada 24 cincuentavos, o sesentavos, avisa
+C 10001 Los nombres, los trabajos y quien hizo cual
+C 10003 "PUSH BUTTON OR SPACE BAR."
+C 10004 "COPYRIGHT 1984 ASCII" y Hibiki Godai, escrito con cinco caracteres
+C 10005 El rotulo: cuatro filas de doce caracteres, en la pantalla y en textos
+C 10006 Otro
+C 10007 La pared de ladrillos
+C 10009 La musica 1 y un poco de ruido
+C 10010 Donde empieza el corredor
+C 10011 Un tramo cada vez
+C 10012 Las posturas de los dos, hacia donde van y cuantos pasos
+C 10020 Un paso
+C 10040 El jugador 1
+C 10041 El 2, en espejo
+C 10042 Si alguien aprieta, a empezar
+C 10050 Otra vuelta; ya sin el primer tramo
+R 10100 cada_intervalo
+C 10100 Ha pasado un intervalo
+B 11000 CUANTOS JUEGAN
+C 11000 Espera a que suelten y pregunta: "HOW MANY PLAYERS 1-2 ?"
+C 11001 Una tecla o un boton
+C 11002 El boton acepta el numero que se ve
+C 11003 Solo vale 1 o 2
+C 11010 "HIT BUTTON PLAYER 1": el que apriete, con eso juega
+C 11020 El jugador 1 baila
+C 11030 Ya ha apretado
+C 11040 Solo uno
+C 11050 "HIT BUTTON PLAYER 2"
+C 11060 El jugador 2 baila
+C 11070 No puede ser el mismo boton
+C 11500 Cinco vidas cada uno, nivel 1 y cero puntos
+C 12000 Sin ruido, y a jugar
+B 50000 DATOS
+C 50000 El primer tramo del paseo: posturas, paso y cuantos
+C 50005 Los otros ocho, que se repiten: de lado, abajo, arriba...
+C 50010 A la derecha
+C 50020 Hacia abajo
+C 50025 Hacia arriba
+C 50026 Hacia abajo
+C 50030 Hacia arriba
+C 50040 A la izquierda
+C 50050 Hacia arriba
+C 51000 Los nombres: Hibiki Godai, M. Uemura y S. Uesaka
+C 51010 Programa, graficos, rotulo, musica y personajes
+C 51020 Quien hizo cada cosa: Godai, Uemura, Uesaka, Godai, Uesaka
+V A lo que devuelven las rutinas, y para contar
+V A$ la tecla, o el renglon de ladrillos
+V A1 las vidas del primero
+V A2 las vidas del segundo
+V B lo que queda del BONUS, la parte alta
+V B1 su primera cifra
+V B2 su segunda cifra
+V B3 su tercera cifra
+V B4 su cuarta cifra
+V BO lo que queda del BONUS
+V C cual de las dos posturas
+V CR nada: se pone a cero y no se usa
+V D$ las cuatro filas del rotulo
+V D1 con que juega el primero
+V D2 con que juega el segundo
+V ER no es una variable: el BASIC guarda INTERVAL como INT, ER y VAL
+V H$ los nombres; o el letrero "HIT BUTTON PLAYER"
+V L el nivel
+V LL el nivel, de 1 a 25
+V M cuantos juegan
+V ME cuantos jugaron la ultima vez
+V N 1, ha pasado el intervalo; como lista, quien hizo cada trabajo
+V NN por que credito va
+V Q la postura del primero
+V Q1 la postura del segundo
+V R de cuanto en cuanto baja el BONUS, o que boton se mira
+V S que boton, o que jugador
+V S$ los caracteres de "SCORE"
+V S1 los puntos del primero
+V S2 los puntos del segundo
+V SD los puntos que va a tener
+V SH el record
+V T para contar
+V TQ la fila del rotulo que gira
+V TX cuantos pasos
+V W para esperar
+V W$ los trabajos
+V WW para esperar
+V X la columna
+V XA cuanto cambia la columna
+V XQ cuanto ha girado la fila
+V Y la linea
+V YA cuanto cambia la linea
+V Z para contar
+V ZX cuantos tramos tiene el paseo

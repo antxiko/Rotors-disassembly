@@ -1,0 +1,1051 @@
+# Notas de Rotors. L nombre, C comentario, B cabecera, D datos, F anchura
+D 0x8000 0x8010 cabecera "AB", sin INIT, y la direccion del programa en BASIC, 0x8012
+D 0x8010 0x8012 donde_la_firma 0x8DF0: donde esta la marca "ASCII-MSX". No lo lee nadie
+D 0x8012 0x8013 cero_del_basic El cero que el BASIC exige delante del programa
+D 0x8013 0x8DB1 programa El programa en BASIC: ver src/rotors.bas
+D 0x8DB1 0x8DF0 resto_del_programa Un trozo del final del programa, repetido: los trabajos y quien los hizo. No lo lee nadie
+D 0x8DF0 0x8DF9 firma "ASCII-MSX". No la lee nadie
+D 0x8DF9 0x8E00 cabecera_de_la_cinta Siete bytes que iban delante del codigo maquina. No los lee nadie
+D 0x8E94 0x8EBE prueba_sin_usar Un RET y una rutina que pintaba las 25 frutas de otra manera. No la llama nadie
+D 0x93F8 0x9403 resto_suelto_1 El final de otra rutina
+D 0x9612 0x9621 resto_suelto_2 El final de otra rutina
+D 0x9A53 0x9A5A letrero_POINT " POINT" y un espacio
+D 0x9B62 0x9B74 resto_suelto_3 El final de otra rutina
+D 0x9E0C 0x9EC2 tonos Los tonos de las notas, dos bytes cada uno
+D 0x9EC2 0x9FCD musica_voz_B El acompanamiento
+D 0x9FCD 0xA0EF musica_voz_C
+D 0xA0EF 0xA211 musica_voz_A La melodia
+D 0xA211 0xA22A columna_de_cada_sitio 0 a 4
+D 0xA22A 0xA243 fila_de_cada_sitio 0 a 4
+D 0xA243 0xA25C empujar_a_la_derecha Cinco casos: como quedan las columnas segun desde donde se empuja
+D 0xA25C 0xA275 empujar_a_la_izquierda
+D 0xA275 0xA28E empujar_hacia_abajo
+D 0xA28E 0xA2A7 empujar_hacia_arriba
+D 0xA2A7 0xA2E3 las_doce_lineas Cinco filas, cinco columnas y dos diagonales
+D 0xA2E3 0xA2FB como_es_cada_fila Las 24 del campo
+D 0xA2FB 0xA34B cuantas_calaveras Dieciseis casos de cinco: donde salen al completar una linea
+D 0xA34B 0xA37D que_piedras_por_nivel 25 direcciones
+D 0xA37D 0xA755 las_piedras 25 listas de columna y fila
+D 0xA755 0xA765 como_se_desliza Cuatro direcciones: en que orden se cambian los caracteres
+D 0xA765 0xA76D puntos_de_cada_fruta 1, 1, 2, 2, 3, 4, 5 y 6 cientos
+D 0xA76D 0xA78D cuantas_de_cada_fruta Cuatro repartos de 25
+D 0xA78D 0xA797 dibujos_de_las_filas_del_campo Cinco direcciones
+D 0xA797 0xA816 filas_del_campo Cinco, de 25 caracteres
+D 0xA816 0xA848 donde_va_cada_fruta 25 direcciones de la pantalla
+D 0xA848 0xA858 colores_por_nivel Ocho direcciones: los dibujos de las frutas
+D 0xA858 0xA85C media_vuelta No se usa como tal
+D 0xA85C 0xA865 postura_de_cada_direccion
+D 0xA865 0xA88B los_que_empiezan Los dos jugadores y los dos bichos
+D 0xA8D8 0xA8E0 sprites_del_logotipo
+D 0xA8E0 0xA8F2 dibujo_del_logotipo
+D 0xA8F2 0xA900 resto_suelto_4 "CHGET", el nombre de una rutina de la BIOS, y un "CHP"
+D 0xA900 0xAC00 dibujos_de_los_sprites Los dos jugadores y los bichos
+D 0xAC00 0xB000 dibujos_de_las_letras Y el rotulo
+D 0xB000 0xB7FC dibujos_de_las_frutas
+D 0xB7FC 0xC000 colores_de_las_frutas
+B 0x8E00 ===== LAS SEIS PUERTAS DESDE EL BASIC =====
+L 0x8E00 usr_dibujos Carga los dibujos
+L 0x8E03 usr_campo Monta el campo
+L 0x8E06 usr_juega Juega hasta que pase algo
+L 0x8E09 usr_musica Pone la musica
+L 0x8E0C usr_logotipo La cortinilla de ASCII
+C 0x8E0C Borra la pantalla anterior linea a linea y deja el logotipo de ASCII
+L 0x8E0F usr_baraja Baraja a la vista
+C 0x8E0F Setenta empujones, con ruido, cada vez mas abajo
+L 0x8E12 juega
+C 0x8E12 FFh, juega el primero
+C 0x8E15 ¿juega el primero?
+C 0x8E18 lo que falta para mover al primero
+C 0x8E1B lo que falta para mover al primero
+C 0x8E1C le toca
+L 0x8E1F el_segundo_jugador
+C 0x8E1F FFh, juega el segundo
+C 0x8E22 ¿juega el segundo?
+C 0x8E25 lo que falta para mover al segundo
+C 0x8E28 lo que falta para mover al segundo
+L 0x8E2C el_primer_bicho
+C 0x8E2C lo que falta para mover al primer bicho
+C 0x8E2F lo que falta para mover al primer bicho
+C 0x8E33 FFh, hay segundo bicho
+C 0x8E36 ¿hay segundo bicho?
+C 0x8E39 lo que falta para mover al segundo
+C 0x8E3C lo que falta para mover al segundo
+L 0x8E40 el_reloj
+C 0x8E40 lo que falta para que baje el BONUS
+C 0x8E43 lo que falta para que baje el BONUS
+C 0x8E47 el BONUS, en decimal empaquetado
+C 0x8E4B se acabo el BONUS?
+L 0x8E52 ha_pasado_algo
+C 0x8E52 los puntos que acaba de hacer el primero
+C 0x8E55 puntos de uno o de otro, o uno que ha caido
+C 0x8E5D al BASIC
+C 0x8E5E lo que falta para revisar el campo
+C 0x8E61 lo que falta para revisar el campo
+C 0x8E62 lo que falta para revisar el campo
+C 0x8E64 revisa el campo de vez en cuando
+C 0x8E67 Una espera, y el ruido que este sonando
+L 0x8E6C esta_todo_hecho
+C 0x8E6C Ladrillos, en el renglon de arriba
+C 0x8E6F FFh, ese sitio ya esta hecho
+C 0x8E74 los 25
+L 0x8E76 otro_sitio
+C 0x8E76 FFh, ese sitio ya esta hecho
+C 0x8E7A ¿ya hecho?
+C 0x8E7F FFh, campo terminado
+C 0x8E82 sale de las dos
+L 0x8E84 borra_el_letrero_de_puntos Ladrillos, en el renglon de arriba
+C 0x8E86 el renglon de arriba
+C 0x8E89 diecisiete ladrillos
+L 0x8EBE espera_19
+L 0x8EC2 espera_30
+L 0x8EC4 otra_espera
+C 0x8EC5 Una espera, y el ruido que este sonando
+C 0x8EC9 B veces
+L 0x8ECC espera_y_ruido Una espera, y el ruido que este sonando
+C 0x8ECC 512 vueltas
+L 0x8ECF cuenta_atras
+C 0x8ED0 ¿ha llegado a cero?
+C 0x8ED7 y el ruido
+L 0x8EDE mueve_al_primero
+C 0x8EDE lo que tarda en moverse el primero
+C 0x8EE2 el jugador 1: columna, linea, paso, botones, postura, color y parpadeo
+C 0x8EE6 su columna
+C 0x8EEA esta volviendo a salir
+C 0x8EED nada bajo los pies, de momento
+C 0x8EF0 el jugador 2, lo mismo
+C 0x8EF4 anda
+C 0x8EF7 los atributos de los sprites
+C 0x8EFA lo que le queda de parpadear
+C 0x8F01 lo que le queda de parpadear
+L 0x8F0C su_color
+C 0x8F0C su color
+L 0x8F0F empuja_y_cuenta
+C 0x8F10 FFh, se ha topado con una calavera
+C 0x8F13 pinta su sprite
+C 0x8F16 empuja
+C 0x8F19 FFh, se ha topado con una calavera
+C 0x8F1C FFh, el primero ha caido
+C 0x8F1F los puntos de este empujon
+C 0x8F22 ¿ha hecho puntos?
+C 0x8F24 los puntos que acaba de hacer el primero
+C 0x8F29 dieciseis parpadeos
+L 0x8F2D mueve_al_segundo
+C 0x8F2D lo que tarda en moverse el segundo
+C 0x8F31 el jugador 2, lo mismo
+C 0x8F35 su columna
+C 0x8F3B de momento
+C 0x8F3E el jugador 1: columna, linea, paso, botones, postura, color y parpadeo
+C 0x8F42 Solo cambia de direccion en una casilla justa
+C 0x8F45 los atributos de los sprites
+C 0x8F48 lo que le queda de parpadear
+C 0x8F4F lo que le queda de parpadear
+L 0x8F5B su_color_2
+C 0x8F5B su color
+L 0x8F5E empuja_y_cuenta_2
+C 0x8F5F FFh, se ha topado con una calavera
+C 0x8F64 HL, sus atributos
+C 0x8F67 Si aprieta el boton delante de una fruta
+C 0x8F6A FFh, se ha topado con una calavera
+C 0x8F6D FFh, el segundo ha caido
+C 0x8F70 los puntos de este empujon
+C 0x8F73 ¿ha hecho puntos?
+C 0x8F75 los puntos que acaba de hacer el segundo
+C 0x8F7A lo que le queda de parpadear
+L 0x8F7E sale_el_primero Parpadea hasta que mueve la palanca
+C 0x8F7E columna
+C 0x8F80 linea
+C 0x8F86 los atributos de los sprites
+L 0x8F8B sale_el_segundo
+C 0x8F93 los atributos de los sprites
+L 0x8F96 parpadea
+C 0x8F96 hacia donde va
+C 0x8F99 hacia donde va
+L 0x8FA2 pintalo
+C 0x8FA2 su color
+C 0x8FA5 su columna
+C 0x8FA8 su linea
+C 0x8FAD HL, sus atributos
+C 0x8FB1 su color
+C 0x8FB4 con que juega, y si tiene el boton apretado
+C 0x8FB9 A, cual: 0 cursores, 1 y 2 mandos, 3 teclas
+C 0x8FBE su columna
+C 0x8FC1 su linea
+L 0x8FC5 mueve_al_primer_bicho
+C 0x8FC5 lo que tardan en moverse los bichos
+C 0x8FC9 el primer bicho
+C 0x8FCD Solo cuando esta justo en una casilla
+C 0x8FD0 los atributos de los sprites
+L 0x8FD6 mueve_al_segundo_bicho
+C 0x8FD6 lo que tardan en moverse los bichos
+C 0x8FDA el segundo bicho
+C 0x8FDE Solo cuando esta justo en una casilla
+C 0x8FE1 los atributos de los sprites
+L 0x8FE7 piensa_el_bicho Solo cuando esta justo en una casilla
+C 0x8FE7 su columna
+C 0x8FEA ¿justo en una casilla?
+C 0x8FF0 su linea
+C 0x8FF3 ¿justo en una casilla?
+C 0x8FFA a quien persigue
+C 0x8FFD el jugador 1: columna, linea, paso, botones, postura, color y parpadeo
+C 0x9000 a cual de los dos jugadores, al azar
+C 0x9003 cara o cruz
+C 0x9007 el jugador 2, lo mismo
+L 0x900A a_quien_persigue
+C 0x900A hacia donde va
+C 0x900D con que juega, y si tiene el boton apretado
+C 0x9010 su columna
+C 0x9013 el jugador 2, lo mismo
+C 0x9014 en la misma columna?
+C 0x9018 su linea
+C 0x901D hacia abajo
+C 0x9021 hacia arriba
+L 0x9025 en_la_misma_linea
+C 0x9026 su linea
+C 0x902E su columna
+C 0x9033 a la derecha
+C 0x9037 a la izquierda
+L 0x903B va_hacia_el
+C 0x903B hacia donde va
+C 0x9040 si el bicho ya ha cambiado de idea
+L 0x9043 prueba_a_seguir
+C 0x9047 hacia donde va
+C 0x904A segun a donde mire
+C 0x904D puede?
+C 0x9053 si el bicho ya ha cambiado de idea
+C 0x9056 ¿ya lo ha pensado?
+C 0x9057 Un cuarto de vuelta, y otra vez
+C 0x905A si el bicho ya ha cambiado de idea
+C 0x905D con que juega, y si tiene el boton apretado
+C 0x9060 hacia donde va
+L 0x9065 gira Un cuarto de vuelta, y otra vez
+C 0x9065 hacia donde va
+C 0x906A ¿justo en una casilla?
+C 0x906E hacia donde va
+L 0x9071 anda
+L 0x9073 a_medio_paso
+C 0x9073 su columna
+C 0x9076 ¿justo en una casilla?
+C 0x907B su linea
+C 0x907E ¿justo en una casilla?
+L 0x9080 cambia_de_pie
+C 0x9084 su postura
+L 0x9087 suma_el_paso
+C 0x9087 su columna
+C 0x908A su paso a lo ancho
+C 0x908E su columna
+C 0x9091 su linea
+C 0x9094 su paso a lo alto
+C 0x9098 su linea
+L 0x909C pinta_y_mira_si_toca
+C 0x909E HL, sus atributos
+C 0x90A1 el jugador 1: columna, linea, paso, botones, postura, color y parpadeo
+C 0x90A5 al primero
+C 0x90AB FFh, el primero ha caido
+L 0x90AE y_al_segundo
+C 0x90AE el jugador 2, lo mismo
+C 0x90B2 A menos de diez puntos
+C 0x90B7 FFh, el segundo ha caido
+L 0x90BB se_tocan A menos de diez puntos
+C 0x90BB su columna
+C 0x90BE la columna del otro
+C 0x90C1 sin signo
+C 0x90C4 cambia de signo
+L 0x90C6 a_lo_alto
+C 0x90CB su linea
+C 0x90CE la linea del otro
+C 0x90D4 cambia de signo
+L 0x90D6 se_tocan_de_verdad
+L 0x90DD anda_el_jugador Solo cambia de direccion en una casilla justa
+C 0x90DD su columna
+C 0x90E0 ¿justo en una casilla?
+C 0x90E5 su linea
+C 0x90E8 ¿justo en una casilla?
+C 0x90ED con que juega, y si tiene el boton apretado
+C 0x90F2 la palanca
+C 0x90F5 hacia donde va
+C 0x90F8 su postura
+C 0x90FB cabe?
+L 0x9100 cambia_de_pie_2
+C 0x9100 su postura
+L 0x9103 avanza
+C 0x9103 Cuatro puntos
+L 0x9107 empuja Si aprieta el boton delante de una fruta
+C 0x9108 los puntos de este empujon
+C 0x910B con que juega, y si tiene el boton apretado
+C 0x9110 El tabulador, para las teclas
+C 0x9116 lo ha soltado
+L 0x911B acaba_de_apretar
+C 0x911B con que juega, y si tiene el boton apretado
+C 0x9120 hasta que lo suelte, no vale otra vez
+C 0x9124 los cuatro caracteres que va a pisar
+L 0x9129 busca_una_fruta
+C 0x9129 de las cuatro casillas de delante
+C 0x912E las cuatro
+L 0x9131 hay_una
+C 0x9132 su numero, de 0 a 24
+C 0x9139 que fruta hay en cada uno de los 25 sitios
+C 0x913D que fruta hay en cada uno de los 25 sitios
+C 0x913E FFh, ese sitio ya esta hecho
+C 0x9142 FFh, ese sitio ya esta hecho
+C 0x9144 una calavera
+C 0x914A FFh, se ha topado con una calavera
+L 0x914E desliza_la_fila
+C 0x9153 su fila
+C 0x9158 su columna
+C 0x915C volvera por ahi
+C 0x9160 hacia donde va
+C 0x9163 a la derecha
+C 0x9168 a la izquierda
+C 0x916D hacia abajo
+C 0x9172 hacia arriba
+L 0x9179 apunta_los_cinco_sitios De donde sale cada fruta y a donde va
+C 0x9179 los sitios que se mueven
+C 0x917C cinco
+C 0x9180 a donde van
+L 0x9185 otro_de_los_cinco
+C 0x9186 mas lo de la fila o la columna
+C 0x9187 de que sitio
+C 0x918D a cual
+C 0x9193 que fruta hay en cada uno de los 25 sitios
+C 0x9196 copia de las 25 frutas
+C 0x9199 y una copia del campo
+C 0x919C 25 bytes
+L 0x919F mueve_las_cinco
+C 0x919F los sitios que se mueven
+C 0x91A3 a donde van
+C 0x91A7 cinco
+L 0x91A9 otra_de_las_cinco
+C 0x91AC copia de las 25 frutas
+C 0x91B3 la fruta que habia
+C 0x91B7 que fruta hay en cada uno de los 25 sitios
+C 0x91BE en su sitio nuevo
+C 0x91C0 A, el sitio
+L 0x91CB se_deslizan A la vista, y revisa el campo
+C 0x91CB De donde sale cada fruta y a donde va
+C 0x91CE los sitios que se mueven
+C 0x91D2 a donde van
+C 0x91D6 cinco
+L 0x91D8 otra_que_se_desliza
+C 0x91D8 de donde
+C 0x91DA a donde
+C 0x91DD Cuatro caracteres, uno a uno
+C 0x91E9 ya sin animar
+C 0x91EC Las doce lineas, y las veces que haga falta
+L 0x91F0 a_la_derecha
+C 0x91F1 en la ultima columna no hay a donde
+C 0x91F5 empieza en la de al lado
+C 0x91F7 por cinco: que caso es
+C 0x91FD los cinco casos
+C 0x9201 1, a la derecha
+C 0x9203 hacia donde se empuja, o cuantas calaveras seguidas
+C 0x9207 por cinco
+C 0x920A en el otro juego de registros, la linea que se mueve
+L 0x9210 a_la_izquierda
+C 0x9215 por 4
+C 0x921B los cinco casos
+C 0x921F 2, a la izquierda
+C 0x9221 hacia donde se empuja, o cuantas calaveras seguidas
+C 0x9225 por cinco
+L 0x922E hacia_abajo
+C 0x9235 por 4
+C 0x923B los cinco casos
+C 0x923F 3, hacia abajo
+C 0x9241 hacia donde se empuja, o cuantas calaveras seguidas
+L 0x924B hacia_arriba
+C 0x9250 por cinco
+C 0x9256 los cinco casos
+C 0x925A 4, hacia arriba
+C 0x925C hacia donde se empuja, o cuantas calaveras seguidas
+L 0x9266 no_se_puede
+C 0x9266 no vuelve por 91CB
+L 0x9268 revisa_el_campo Las doce lineas, y las veces que haga falta
+C 0x9269 los puntos de este empujon
+C 0x926C por cuanto se multiplica
+L 0x926F otra_vuelta
+C 0x9270 FFh, ha caido alguna fila
+L 0x9275 otra_linea
+C 0x9279 por cinco
+C 0x9283 por que lista va
+C 0x9287 que fruta hay en cada uno de los 25 sitios
+C 0x928B cinco
+C 0x928D todavia no se de que fruta es
+L 0x928F otra_de_la_linea
+C 0x928F que fruta
+C 0x9296 y si esta hecho
+C 0x929A FFh, ese sitio ya esta hecho
+C 0x929E FFh, ese sitio ya esta hecho
+C 0x92A1 ese sitio ya esta hecho: vale por cualquiera
+C 0x92A6 ¿254?
+L 0x92AB es_la_misma
+C 0x92AF las calaveras no cuentan
+L 0x92B3 sigue_la_linea
+C 0x92B7 las cinco estaban hechas ya
+C 0x92BC Ladrillos, en el renglon de arriba
+C 0x92C0 ruido
+C 0x92C3 puntos
+C 0x92C8 FFh, ha caido alguna fila
+C 0x92CB cinco parpadeos
+L 0x92CD parpadea_la_linea
+C 0x92CE por que lista va
+C 0x92D1 cinco
+L 0x92D3 con_la_fruta
+C 0x92D4 A, el sitio
+C 0x92DA un rato
+C 0x92DD por que lista va
+C 0x92E0 cinco
+L 0x92E2 y_sin_ella
+C 0x92E3 en blanco
+C 0x92E5 C, cual
+C 0x92EB un rato
+C 0x92F1 por que lista va
+C 0x92F5 el nivel
+C 0x92F8 cuantas calaveras tocan en este nivel
+C 0x92FB por 4
+C 0x9307 cinco
+L 0x9309 pon_lo_hecho
+C 0x930E FFh, ese sitio ya esta hecho
+C 0x9312 FFh, ese sitio ya esta hecho
+C 0x9314 que fruta hay en cada uno de los 25 sitios
+C 0x9318 lo guarda en los de repuesto
+C 0x931E una calavera
+L 0x9320 pintala
+C 0x9320 y lo recupera
+C 0x9322 A, el sitio
+L 0x9328 siguiente_linea
+C 0x932D FFh, ha caido alguna fila
+C 0x9330 ¿ha caido alguna?
+L 0x9336 mira_las_calaveras Tres seguidas
+C 0x933A por cinco
+C 0x9340 las tres calaveras en fila
+C 0x9343 por cual de las tres calaveras va
+C 0x934B que fruta hay en cada uno de los 25 sitios
+C 0x934F cinco
+C 0x9354 hacia donde se empuja, o cuantas calaveras seguidas
+L 0x9357 otra_casilla
+C 0x9357 que hay
+C 0x935E y si esta hecho
+C 0x9362 FFh, ese sitio ya esta hecho
+C 0x9366 FFh, ese sitio ya esta hecho
+C 0x9369 ¿ya hecho?
+C 0x936E ¿una calavera?
+C 0x9372 hacia donde se empuja, o cuantas calaveras seguidas
+C 0x9375 una mas seguida
+C 0x9376 hacia donde se empuja, o cuantas calaveras seguidas
+C 0x937C por cual de las tres calaveras va
+C 0x937F apunta donde
+C 0x9381 por cual de las tres calaveras va
+C 0x9388 Parpadean, y el reloj y los bichos se disparan
+L 0x938C no_va_seguida
+C 0x938D hacia donde se empuja, o cuantas calaveras seguidas
+C 0x9391 las tres calaveras en fila
+C 0x9394 por cual de las tres calaveras va
+L 0x9398 sigue
+C 0x93A0 lo que falta para revisar el campo
+L 0x93A4 tres_calaveras Parpadean, y el reloj y los bichos se disparan
+C 0x93A4 lo deprisa que va la musica 2; un 2 es que ya corre
+C 0x93A7 ya estaba
+C 0x93AB calla
+C 0x93AE volumen de la voz A
+C 0x93B9 diez veces
+L 0x93BB otro_parpadeo
+C 0x93BE las tres calaveras en fila
+L 0x93C1 apagadas
+C 0x93C1 las tres calaveras en fila
+C 0x93C4 C, cual
+C 0x93CA un rato
+C 0x93CF las tres calaveras en fila
+L 0x93D2 encendidas
+C 0x93D2 las tres calaveras en fila
+C 0x93D5 C, cual
+C 0x93DB un rato
+C 0x93E1 la musica 2
+C 0x93E3 cual de las tres musicas
+C 0x93E6 lo deprisa que va la musica 2; un 2 es que ya corre
+C 0x93E9 los bichos, lo mas deprisa
+C 0x93EB lo que tardan en moverse los bichos
+C 0x93EE el BONUS baja cinco veces mas deprisa
+C 0x93F0 cada cuanto baja el BONUS
+C 0x93F3 otra vez, a su ritmo
+L 0x93F6 no_pasa_nada
+L 0x9403 pinta_esa_fruta C, cual
+C 0x9404 0, la fruta que toque; 2, la de E91A
+C 0x9407 0, la fruta que toque; 2, la de E91A
+L 0x940D pinta_la_fruta_del_sitio A, el sitio
+C 0x940E 0, la fruta que toque; 2, la de E91A
+C 0x9411 0, la fruta que toque; 2, la de E91A
+L 0x9413 pinta_en_su_sitio
+C 0x9413 FFh, ese sitio ya esta hecho
+C 0x9416 que lista se mira
+C 0x941C donde va
+C 0x941F por 2
+C 0x9427 la pantalla
+C 0x942C que fruta hay en cada uno de los 25 sitios
+C 0x9434 que lista se mira
+C 0x9438 hecho?
+C 0x943A que fruta
+C 0x943D si esta hecho, el marco
+L 0x9443 cual
+C 0x9443 0, la fruta que toque; 2, la de E91A
+C 0x9446 ¿una en particular?
+C 0x944A que fruta se pinta
+L 0x944D sus_cuatro_caracteres
+C 0x944D por 2
+C 0x944E las frutas empiezan en el caracter 80h
+C 0x9451 un renglon menos uno
+C 0x9458 los cuatro caracteres van seguidos: dos arriba...
+C 0x945F ...y dos un renglon mas abajo
+L 0x946F desliza_una Cuatro caracteres, uno a uno
+C 0x9475 si no se mueve, nada
+C 0x947C FFh, ese sitio ya esta hecho
+C 0x9480 FFh, ese sitio ya esta hecho
+C 0x9481 ¿ya hecho?
+C 0x9485 que fruta hay en cada uno de los 25 sitios
+C 0x9489 que fruta hay en cada uno de los 25 sitios
+C 0x948A por 2
+C 0x948B de fruta a caracter
+C 0x948D los cuatro caracteres de la fruta que sale
+C 0x9490 los cuatro caracteres de la fruta que sale
+C 0x949F que fruta hay en cada uno de los 25 sitios
+C 0x94A3 que fruta hay en cada uno de los 25 sitios
+C 0x94A4 por 2
+C 0x94A5 de fruta a caracter
+C 0x94A7 los cuatro caracteres de la fruta que entra
+C 0x94AA los cuatro caracteres de la fruta que entra
+C 0x94B8 por 2
+C 0x94C3 hacia donde se empuja, o cuantas calaveras seguidas
+C 0x94C7 por 4
+C 0x94CC en que orden
+C 0x94D5 un renglon menos uno
+C 0x94D8 uno de los cuatro
+C 0x94DD uno de los cuatro
+C 0x94E2 uno de los cuatro
+C 0x94E7 uno de los cuatro
+L 0x94EA no_se_mueve
+C 0x94EA como estaba todo
+L 0x94F1 cambia_un_caracter
+C 0x94F3 los cuatro caracteres de la fruta que sale
+C 0x94FA los cuatro caracteres de la fruta que sale
+L 0x9500 nada_delante
+C 0x9504 los cuatro caracteres que va a pisar
+C 0x9507 los cuatro caracteres que va a pisar
+L 0x950C mira_si_cabe Los cuatro caracteres de alli; menos de 40h, paso
+C 0x950C hacia donde va
+C 0x9514 una columna menos
+C 0x951B una mas
+C 0x9525 una fila menos
+C 0x952C una mas
+L 0x9534 donde_va_a_pisar
+C 0x9534 su paso a lo ancho
+C 0x9537 su paso a lo alto
+C 0x953A su linea
+C 0x953D entre ocho: de puntos a caracteres
+C 0x9543 y el paso
+C 0x9545 renglones
+C 0x9548 el campo: 24 filas de 32 caracteres
+C 0x954D su columna
+C 0x9550 entre 8
+C 0x955D donde va a pisar
+C 0x9560 los cuatro caracteres que va a pisar
+C 0x9563 arriba a la izquierda
+C 0x9564 ¿algo que no se pisa?
+C 0x9567 Se queda donde esta
+C 0x956B arriba a la derecha
+C 0x956C ¿algo que no se pisa?
+C 0x956F Se queda donde esta
+C 0x9572 un renglon menos uno
+C 0x9576 abajo a la izquierda
+C 0x9577 ¿algo que no se pisa?
+C 0x957A Se queda donde esta
+C 0x957E abajo a la derecha
+C 0x957F ¿algo que no se pisa?
+C 0x9582 Se queda donde esta
+C 0x9584 su columna
+C 0x9587 su linea
+C 0x958B Cuatro puntos
+C 0x958E Cuatro puntos
+C 0x9594 ni encima del otro jugador
+C 0x9598 su columna
+C 0x959B su linea
+L 0x95A0 estan_pegados
+C 0x95A3 su columna
+C 0x95A9 cambia de signo
+L 0x95AB a_lo_alto_2
+C 0x95AE su linea
+C 0x95B4 cambia de signo
+L 0x95B6 pegados
+C 0x95B9 Se queda donde esta
+L 0x95BB no_cabe Se queda donde esta
+C 0x95BB su paso a lo ancho
+C 0x95BF su paso a lo alto
+L 0x95C6 su_postura
+C 0x95C6 quieto: la misma
+C 0x95D0 su postura
+L 0x95D4 pon_el_sprite HL, sus atributos
+C 0x95D5 su linea
+C 0x95D8 dos puntos por encima
+C 0x95DE su columna
+C 0x95E5 su postura
+C 0x95EA cada sprite son cuatro dibujos
+C 0x95F0 su color
+L 0x95F7 medio_paso_mas Cuatro puntos
+C 0x95F7 su paso a lo ancho
+C 0x95FA por 4
+C 0x95FD su paso a lo alto
+C 0x9600 por 4
+C 0x9603 su columna
+C 0x9607 su columna
+C 0x960A su linea
+C 0x960E su linea
+B 0x9621 ===== EL CAMPO =====
+L 0x9621 monta_el_campo
+C 0x9622 FFh, campo terminado
+C 0x9625 lo que tarda en bajar el BONUS
+C 0x9627 cada cuanto baja el BONUS
+C 0x962A el nivel
+C 0x962E los colores de este nivel
+C 0x9630 por 2
+C 0x963B los dibujos
+C 0x963C por que lista va
+L 0x9644 otro_tercio
+C 0x9644 dos mitades
+L 0x9646 otra_mitad
+C 0x964C los tres tercios
+C 0x9651 la otra mitad del dibujo
+C 0x9661 por que lista va
+C 0x9664 los colores van detras
+L 0x966D frutas_y_suelo
+C 0x966D 25, de ocho clases, al azar
+C 0x9670 5.000 de BONUS
+C 0x9673 el BONUS, en decimal empaquetado
+C 0x967C el campo: 24 filas de 32 caracteres
+L 0x9687 otra_fila
+C 0x9687 cual de las cinco
+C 0x9688 por 2
+C 0x969A 25 caracteres
+C 0x969C y al renglon de abajo
+C 0x969F la siguiente
+L 0x96A7 numera_los_sitios Cada fruta, en el campo, es su numero mas 40h
+C 0x96B3 el campo: 24 filas de 32 caracteres
+C 0x96B6 la pantalla
+L 0x96B9 a_la_pantalla
+C 0x96BA una fruta: luego
+L 0x96C2 suelo_o_pared
+C 0x96C6 los de abajo del todo
+L 0x96CA otro_caracter
+C 0x96D0 ¿27?
+L 0x96D6 pinta_las_frutas
+C 0x96D8 A, el sitio
+C 0x96DD y las piedras
+L 0x96E1 baraja_a_la_vista Setenta empujones, con ruido, cada vez mas abajo
+C 0x96EF tono de la voz A, parte gruesa
+C 0x96F6 tono de la voz A, parte fina
+C 0x96FD tono de la voz B, parte gruesa
+C 0x9706 tono de la voz B, parte fina
+L 0x970D otro_empujon
+C 0x9711 los diez ultimos, solo la fila de abajo
+C 0x9727 al principio, todas
+L 0x9729 todas_las_columnas
+C 0x972F De donde sale cada fruta y a donde va
+C 0x9732 ya sin animar
+C 0x973E volumen de la voz A
+C 0x9745 volumen de la voz B
+C 0x9751 volumen de la voz A
+C 0x9758 volumen de la voz B
+C 0x9765 por si ha salido alguna ya hecha
+C 0x9768 los puntos de este empujon
+C 0x976B los puntos que acaba de hacer el primero
+C 0x976E los puntos que acaba de hacer el segundo
+L 0x9772 pon_las_piedras
+C 0x9775 el nivel, de 1 a 25
+C 0x9779 por 2
+C 0x977D la lista de este nivel
+L 0x9782 otra_piedra
+C 0x9782 la columna
+C 0x9784 la fila
+C 0x9787 ¿ya hecho?
+C 0x978C por 2
+C 0x978E renglones
+C 0x9792 por 2
+C 0x979A el campo: 24 filas de 32 caracteres
+C 0x979E no se puede pisar
+C 0x97A0 cuatro caracteres
+C 0x97A3 un renglon menos uno
+C 0x97AA un ladrillo
+C 0x97AC la pantalla
+L 0x97C8 numera_un_sitio
+C 0x97C9 dos bytes cada uno
+C 0x97D4 el campo: 24 filas de 32 caracteres
+C 0x97D8 el numero del sitio
+C 0x97DB un renglon menos uno
+L 0x97E0 dos_y_dos
+C 0x97E0 el campo: 24 filas de 32 caracteres
+L 0x97E7 carga_los_dibujos
+C 0x97E7 SCREEN 2, sin cambiar lo demas
+C 0x97EA los colores de los caracteres, tercio 1
+C 0x97F0 letras blancas
+C 0x97F5 los colores de los caracteres, tercio 1
+C 0x97FB y amarillas
+C 0x9814 los tres tercios
+C 0x982B de un color
+C 0x9845 los tres tercios
+C 0x984E los tres tercios
+C 0x985C los tres tercios
+C 0x9865 los tres tercios
+C 0x9868 los colores de los caracteres, tercio 1
+C 0x9870 de un color
+C 0x9873 los colores de los caracteres, tercio 1
+C 0x987B de un color
+C 0x987E los colores de los caracteres, tercio 1
+C 0x9886 de un color
+C 0x9889 los colores de los caracteres, tercio 1
+C 0x9891 de un color
+C 0x9894 los colores de los caracteres, tercio 1
+C 0x989C de un color
+C 0x989F los colores de los caracteres, tercio 1
+C 0x98A2 32 bytes
+C 0x98A7 de un color
+L 0x98AB a_los_tres_tercios
+C 0x98B3 un tercio de la pantalla
+C 0x98B7 el tercio siguiente
+C 0x98C2 un tercio de la pantalla
+L 0x98CD rellena_los_tres_tercios
+L 0x98D0 otro_tercio_2
+C 0x98D1 un tercio de la pantalla
+C 0x98DF el tercio siguiente
+L 0x98E5 reparte_las_frutas 25, de ocho clases, al azar
+C 0x98E8 el jugador 1: columna, linea, paso, botones, postura, color y parpadeo
+C 0x98EE los dos jugadores y los bichos, a su sitio
+C 0x98F0 once FFh. No los lee nadie
+C 0x98F3 once FFh. No los lee nadie
+C 0x98FB once FFh. No los lee nadie
+C 0x98FC once FFh
+C 0x98FE FFh, ese sitio ya esta hecho
+C 0x9901 FFh, ese sitio ya esta hecho
+C 0x9908 FFh, ese sitio ya esta hecho
+C 0x9909 nada hecho
+C 0x990B que fruta hay en cada uno de los 25 sitios
+C 0x990E que fruta hay en cada uno de los 25 sitios
+C 0x9915 que fruta hay en cada uno de los 25 sitios
+C 0x9916 nada puesto
+C 0x9918 la primera clase
+C 0x991A el nivel
+C 0x991E entre 2
+C 0x9922 por 8
+C 0x9928 cuantas de cada
+C 0x992C por que lista va
+L 0x992F otra_clase
+C 0x992F por que lista va
+C 0x9932 cuantas
+C 0x9934 por que lista va
+L 0x9937 busca_un_hueco
+C 0x9937 Con el registro R y lo que salio antes
+C 0x993A de 0 a 24
+C 0x9941 que fruta hay en cada uno de los 25 sitios
+C 0x9945 que fruta hay en cada uno de los 25 sitios
+C 0x9946 ya hay una
+C 0x994A ahi se queda
+C 0x994D otra clase
+C 0x9956 los puntos que acaba de hacer el primero
+C 0x9959 FFh, el primero ha caido
+L 0x995D campo_vacio
+C 0x995D el campo: 24 filas de 32 caracteres
+C 0x9960 el campo: 24 filas de 32 caracteres
+C 0x9963 suelo
+C 0x9965 el campo: 24 filas de 32 caracteres
+C 0x9969 768 bytes
+L 0x996C por_32
+C 0x996F entre ocho, con lo que sobra en E
+C 0x9973 entre 2
+C 0x9977 entre 2
+L 0x997C azar Con el registro R y lo que salio antes
+C 0x997D la cuenta del azar
+C 0x9981 por cinco
+C 0x9988 la cuenta del azar
+L 0x998D pon_la_musica
+C 0x998D cual de las tres musicas
+C 0x9990 Es el mismo motor que el de Ladder Building
+C 0x9996 voz A: el principio
+C 0x999C voz B: el principio
+C 0x99A2 voz C: el principio
+L 0x99A6 fila_del_sitio
+C 0x99A8 la tabla
+C 0x99AE el sitio
+L 0x99B3 columna_del_sitio
+C 0x99BB el sitio
+B 0x99C0 ===== PUNTOS, RELOJ Y RUIDOS =====
+L 0x99C0 puntos_de_la_linea
+C 0x99C7 los de esa fruta
+C 0x99C8 hacia donde se empuja, o cuantas calaveras seguidas
+L 0x99CD a_decimal
+C 0x99CF en decimal
+C 0x99D5 los puntos de la fruta, en decimal
+C 0x99D8 los puntos de la fruta, en decimal
+C 0x99DB sus cifras
+C 0x99DE de decimal empaquetado a dos cifras
+C 0x99E5 de decimal empaquetado a dos cifras
+C 0x99E8 sus cifras
+C 0x99EB sus cifras
+L 0x99EE quita_los_ceros
+C 0x99EE un cero delante
+C 0x99F1 sin ceros delante
+L 0x99F6 letrero_de_puntos
+C 0x99F8 fila 0, columna 6
+C 0x99FB sus cifras
+L 0x99FE otra_cifra
+C 0x9A08 letrero POINT
+C 0x9A14 los puntos de este empujon
+C 0x9A17 ¿ha hecho puntos?
+C 0x9A18 Si caen varias de un empujon, por dos, por tres...
+C 0x9A1C por cuanto se multiplica
+L 0x9A21 multiplicado_por Si caen varias de un empujon, por dos, por tres...
+C 0x9A21 por cuanto se multiplica
+C 0x9A24 fila 0, columna 17
+L 0x9A40 suma_los_puntos
+C 0x9A40 por cuanto se multiplica
+C 0x9A45 por cuanto se multiplica
+C 0x9A48 los puntos de este empujon
+L 0x9A4B otra_vez
+C 0x9A4B hacia donde se empuja, o cuantas calaveras seguidas
+C 0x9A4E los puntos de este empujon
+C 0x9A4F los puntos de este empujon
+L 0x9A5A baja_el_BONUS
+C 0x9A5A cada cuanto baja el BONUS
+C 0x9A61 el BONUS, en decimal empaquetado
+C 0x9A67 uno menos
+C 0x9A68 en decimal
+C 0x9A6E en decimal
+C 0x9A70 el BONUS, en decimal empaquetado
+C 0x9A73 el BONUS, en decimal empaquetado
+C 0x9A76 las cifras del BONUS
+C 0x9A79 de decimal empaquetado a dos cifras
+C 0x9A80 de decimal empaquetado a dos cifras
+C 0x9A83 las cifras del BONUS
+C 0x9A86 las cifras del BONUS
+L 0x9A89 quita_los_ceros_2
+C 0x9A8C sin ceros delante
+L 0x9A91 pinta_el_BONUS
+C 0x9A93 fila 15, columna 26
+C 0x9A96 las cifras del BONUS
+L 0x9A99 otra_cifra_2
+C 0x9AA3 el BONUS, en decimal empaquetado
+C 0x9AAB quedan 500: la musica, mas deprisa
+C 0x9AAF lo deprisa que va la musica 2; un 2 es que ya corre
+C 0x9AB2 ¿ya va deprisa?
+C 0x9AB8 lo deprisa que va la musica 2; un 2 es que ya corre
+C 0x9ABB otra vez, a su ritmo
+L 0x9ABE ya
+L 0x9AC2 un_hueco
+L 0x9AC8 dos_cifras
+C 0x9AC8 la cifra de la izquierda
+C 0x9AD0 y la de la derecha
+L 0x9AD6 sigue_el_ruido
+C 0x9AD6 por donde va ese ruido
+C 0x9AD9 ¿suena algo?
+C 0x9ADB el ruido que suena: 1 o 2
+C 0x9ADE ¿el del empujon?
+C 0x9AE3 ¿el de la linea?
+C 0x9AE5 Un tono que salta y baja
+L 0x9AE9 ruido_de_la_linea Un tono que salta y baja
+C 0x9AE9 por donde va ese ruido
+C 0x9AEC cuatro menos
+C 0x9AEE por donde va ese ruido
+C 0x9AF2 a saltos
+L 0x9AF8 escribelo
+C 0x9AF9 tono de la voz C, parte fina
+C 0x9AFF ¿ha terminado?
+L 0x9B01 calla_la_voz_C
+C 0x9B03 volumen de la voz C
+L 0x9B09 ruido_del_empujon
+C 0x9B10 periodo del ruido
+C 0x9B1A que voces suenan, y cual lleva ruido
+L 0x9B21 cuenta_del_ruido
+C 0x9B21 por donde va ese ruido
+C 0x9B24 por donde va ese ruido
+C 0x9B25 por donde va ese ruido
+L 0x9B27 empieza_el_ruido_de_la_linea
+C 0x9B2C el ruido que suena: 1 o 2
+C 0x9B30 volumen de la voz C
+C 0x9B3E que voces suenan, y cual lleva ruido
+L 0x9B48 empieza_el_ruido_del_empujon
+C 0x9B4D el ruido que suena: 1 o 2
+C 0x9B53 volumen de la voz C
+C 0x9B5A que voces suenan, y cual lleva ruido
+L 0x9B74 mira_la_palanca A, cual: 0 cursores, 1 y 2 mandos, 3 teclas
+C 0x9B79 el 2: hacia arriba
+C 0x9B82 esa
+C 0x9B83 la W: hacia abajo
+C 0x9B8D la Q: a la izquierda
+C 0x9B97 la E: a la derecha
+L 0x9BA3 mira_el_boton El tabulador, para las teclas
+C 0x9BA8 la fila 7 del teclado
+L 0x9BB4 quita_la_musica
+C 0x9BB5 un RET en el gancho
+B 0x9BBC ===== LA MUSICA =====
+L 0x9BBC empieza_la_musica Es el mismo motor que el de Ladder Building
+C 0x9BBE un JP en el gancho
+C 0x9BCF si ya esta dentro
+C 0x9BD2 las vueltas que lleva la musica. No lo lee nadie
+L 0x9BD6 toca_la_voz_a
+C 0x9BD6 voz A: el volumen
+C 0x9BD9 ¿suena la voz A?
+C 0x9BDB voz A: lo que le queda a la nota
+C 0x9BDE voz A: lo que le queda a la nota
+C 0x9BDF la nota de antes sigue
+C 0x9BE2 voz A: lo que le queda a la nota
+C 0x9BE3 voz A: por donde va
+L 0x9BE6 orden_de_la_voz_a
+C 0x9BEA voz A: el principio
+C 0x9BEF las vueltas que lleva la musica. No lo lee nadie
+C 0x9BF2 las vueltas que lleva la musica. No lo lee nadie
+L 0x9BF4 cambia_la_envolvente
+C 0x9C00 periodo de la envolvente
+C 0x9C02 A, el registro; E, el valor
+C 0x9C06 voz A: por donde va
+L 0x9C0B nota_de_la_voz_a
+C 0x9C0D voz A: por donde va
+C 0x9C10 cuanto dura
+C 0x9C14 los tonos
+C 0x9C1A por 2
+C 0x9C27 un silencio
+C 0x9C29 volumen de la voz A
+C 0x9C2B A, el registro; E, el valor
+L 0x9C30 suena_la_voz_a
+C 0x9C30 voz A: el volumen
+C 0x9C34 volumen de la voz A
+C 0x9C36 A, el registro; E, el valor
+L 0x9C39 tono_de_la_voz_a
+C 0x9C3C A, el registro; E, el valor
+C 0x9C42 A, el registro; E, el valor
+C 0x9C45 la forma de la envolvente
+C 0x9C49 forma de la envolvente
+C 0x9C4B A, el registro; E, el valor
+L 0x9C4F lo_que_dura_a
+C 0x9C52 voz A: lo que le queda a la nota
+L 0x9C56 prepara_las_tres_voces
+C 0x9C58 volumen de la voz A
+C 0x9C5A el volumen lo lleva la envolvente
+C 0x9C5C A, el registro; E, el valor
+C 0x9C62 La portada: con la voz C
+C 0x9C66 La misma, sin la voz C, que es para los ruidos
+C 0x9C6A Vacia
+L 0x9C6C musica_1 La portada: con la voz C
+C 0x9C6F musica voz B
+C 0x9C72 musica voz C
+C 0x9C77 voz B: el volumen
+C 0x9C7C voz A: el volumen
+C 0x9C7F voz C: el volumen
+C 0x9C84 lo que tarda en apagarse
+C 0x9C89 la forma de la envolvente
+C 0x9C8C lo deprisa que va la musica 1
+L 0x9C91 musica_2 La misma, sin la voz C, que es para los ruidos
+C 0x9C94 musica voz B
+C 0x9C97 musica voz C
+C 0x9C9C voz B: el volumen
+C 0x9CA1 voz A: el volumen
+C 0x9CA6 voz C: el volumen
+C 0x9CAB lo que tarda en apagarse
+C 0x9CB0 la forma de la envolvente
+C 0x9CB3 lo deprisa que va la musica 2; un 2 es que ya corre
+L 0x9CB8 musica_3 Vacia
+C 0x9CC3 voz A: el volumen
+C 0x9CC6 voz B: el volumen
+C 0x9CCB voz C: el volumen
+C 0x9CD0 lo que tarda en apagarse
+C 0x9CD5 la forma de la envolvente
+C 0x9CD8 lo deprisa que va la musica 3
+L 0x9CDD desde_el_principio
+C 0x9CDD cada cuantas interrupciones toca
+C 0x9CE0 voz A: el principio
+C 0x9CE3 voz A: por donde va
+C 0x9CE6 voz B: el principio
+C 0x9CEA voz B: por donde va
+C 0x9CEE voz C: el principio
+C 0x9CF2 voz C: por donde va
+C 0x9CF8 interrupciones que faltan
+C 0x9CFB voz A: lo que le queda a la nota
+C 0x9CFE voz B: lo que le queda a la nota
+C 0x9D01 voz C: lo que le queda a la nota
+C 0x9D05 cuenta las veces que toca la voz C. No lo lee nadie
+C 0x9D08 lo que tarda en apagarse
+C 0x9D0C periodo de la envolvente
+C 0x9D0E A, el registro; E, el valor
+C 0x9D11 la forma de la envolvente
+C 0x9D15 forma de la envolvente
+C 0x9D17 A, el registro; E, el valor
+L 0x9D1C interrupcion Cuelga de FD9A
+C 0x9D1D interrupciones que faltan
+C 0x9D23 interrupciones que faltan
+L 0x9D29 toca
+C 0x9D2C si ya esta dentro
+C 0x9D2F ya estaba dentro?
+C 0x9D33 si ya esta dentro
+C 0x9D3F cada cuantas interrupciones toca
+C 0x9D42 interrupciones que faltan
+C 0x9D46 si ya esta dentro
+L 0x9D49 vuelve_al_basic
+C 0x9D49 lo que estuviera haciendo el BASIC
+L 0x9D4F al_psg A, el registro; E, el valor
+C 0x9D52 la BIOS vuelve con las interrupciones puestas
+L 0x9D54 toca_la_voz_b
+C 0x9D54 voz B: el volumen
+C 0x9D57 ¿suena la voz B?
+C 0x9D59 voz B: lo que le queda a la nota
+C 0x9D5C voz B: lo que le queda a la nota
+C 0x9D60 voz B: lo que le queda a la nota
+C 0x9D61 voz B: por donde va
+C 0x9D68 voz B: el principio
+L 0x9D6C nota_de_la_voz_b
+C 0x9D6D voz B: por donde va
+C 0x9D74 tonos
+C 0x9D7A por 2
+C 0x9D87 volumen de la voz B
+C 0x9D8B A, el registro; E, el valor
+L 0x9D90 suena_la_voz_b
+C 0x9D90 voz B: el volumen
+C 0x9D94 volumen de la voz B
+C 0x9D96 A, el registro; E, el valor
+L 0x9D99 tono_de_la_voz_b
+C 0x9D9A tono de la voz B, parte fina
+C 0x9D9D A, el registro; E, el valor
+C 0x9DA3 A, el registro; E, el valor
+L 0x9DA7 lo_que_dura_b
+C 0x9DAA voz B: lo que le queda a la nota
+L 0x9DAE toca_la_voz_c
+C 0x9DAE voz C: el volumen
+C 0x9DB1 ¿suena la voz C?
+C 0x9DB3 cuenta las veces que toca la voz C. No lo lee nadie
+C 0x9DB6 cuenta las veces que toca la voz C. No lo lee nadie
+C 0x9DB7 voz C: lo que le queda a la nota
+C 0x9DBA voz C: lo que le queda a la nota
+C 0x9DBE voz C: lo que le queda a la nota
+C 0x9DBF voz C: por donde va
+C 0x9DC6 voz C: el principio
+L 0x9DCA nota_de_la_voz_c
+C 0x9DCB voz C: por donde va
+C 0x9DD2 tonos
+C 0x9DD8 por 2
+C 0x9DE5 volumen de la voz C
+C 0x9DE9 A, el registro; E, el valor
+L 0x9DEE suena_la_voz_c
+C 0x9DEE voz C: el volumen
+C 0x9DF2 volumen de la voz C
+C 0x9DF4 A, el registro; E, el valor
+L 0x9DF7 tono_de_la_voz_c
+C 0x9DF8 tono de la voz C, parte fina
+C 0x9DFB A, el registro; E, el valor
+C 0x9E01 A, el registro; E, el valor
+L 0x9E05 lo_que_dura_c
+C 0x9E08 voz C: lo que le queda a la nota
+B 0xA88B ===== EL LOGOTIPO =====
+L 0xA88B cortinilla_del_logotipo Borra la pantalla anterior linea a linea y deja el logotipo de ASCII
+C 0xA88B dos colores, dos barridos
+L 0xA88E otro_barrido
+L 0xA891 desde_arriba
+L 0xA894 otra_celda
+C 0xA895 un punto de cada ocho
+C 0xA8A1 un tercio de pantalla
+C 0xA8A5 la linea de encima
+C 0xA8AA el segundo barrido, y fuera
+C 0xA8BA enciende
+C 0xA8C6 su dibujo
+C 0xA8D2 y donde va
